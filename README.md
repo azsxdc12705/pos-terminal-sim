@@ -50,6 +50,13 @@ Scenarios: `approved`, `declined_insufficient_funds`, `declined_card_error`, `ti
 
 GitHub Actions runs `npm ci`, `npm run typecheck`, and `npm test` on every push and pull request, using the Node version in `.nvmrc`. See `.github/workflows/ci.yml`.
 
+| Tests | Runner | Location |
+|---|---|---|
+| Server state machine, REST API, WebSocket events | Vitest | `packages/pos-sim/test/` |
+| App amount parsing, screen state rules, screen components (posClient mocked) | Jest with jest-expo and React Native Testing Library | `apps/checkout/__tests__/` |
+
+Run only one side with `npm test -w pos-sim` or `npm test -w checkout`.
+
 ## Run the checkout app
 
 Start the server first (`npm run dev:sim`), then in a second terminal:

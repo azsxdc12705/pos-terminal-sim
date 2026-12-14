@@ -27,5 +27,5 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test
+      - name: Test (server with Vitest, app with Jest)
         run: npm test
