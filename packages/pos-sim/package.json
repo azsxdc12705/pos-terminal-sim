@@ -5,11 +5,17 @@
   "description": "Mock POS terminal server (REST + WebSocket) for testing checkout flows without hardware.",
   "type": "module",
   "scripts": {
+    "start": "node src/index.ts",
+    "dev": "node --watch src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "fastify": "^5.12.9",
+    "zod": "^4.6.7"
   }
 }

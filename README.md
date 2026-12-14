@@ -12,7 +12,7 @@ A mock POS (point of sale) terminal server and a one-screen Expo checkout app, b
 
 ## Requirements
 
-- Node.js 22.12 or newer (see `.nvmrc`)
+- Node.js 22.18 or newer (it runs TypeScript files directly) (see `.nvmrc`)
 - npm 10 or newer
 
 ## Getting started
@@ -23,6 +23,23 @@ npm install
 npm run typecheck
 npm test
 ```
+
+## Run the mock POS server
+
+```bash
+npm run dev:sim
+```
+
+The server listens on `http://localhost:4000` (change it with `PORT`).
+
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/terminals/:terminalId/payments` | Start a payment. Body: `{ amountCents, currency: "USD", idempotencyKey }`. Optional `x-scenario` header |
+| GET | `/payments/:paymentId` | Current state of a payment |
+| POST | `/payments/:paymentId/cancel` | Cancel a payment that is not final yet (otherwise 409) |
+| POST | `/__control/terminals/:terminalId/scenario` | Test control: `{ scenario, delayMs? }` for later payments on that terminal |
+
+Scenarios: `approved`, `declined_insufficient_funds`, `declined_card_error`, `timeout`, `disconnect_mid_transaction`.
 
 ## How this was built
 

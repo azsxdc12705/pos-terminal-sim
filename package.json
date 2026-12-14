@@ -9,10 +9,11 @@
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "dev:sim": "npm run dev -w pos-sim"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "license": "MIT",
   "devDependencies": {
