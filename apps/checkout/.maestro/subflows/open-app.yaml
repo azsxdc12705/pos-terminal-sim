@@ -1,0 +1,27 @@
+# Opens the checkout app inside Expo Go with a fresh screen.
+# Expo Go loads the project from the Expo dev server, so this uses openLink, not launchApp.
+# Defaults are for the iOS Simulator. For Android pass:
+#   -e APP_ID=host.exp.exponent -e EXPO_URL=exp://10.0.2.2:8081
+appId: ${APP_ID || "host.exp.Exponent"}
+env:
+  EXPO_URL: ${EXPO_URL || "exp://127.0.0.1:8081"}
+---
+- stopApp # start from a fresh screen every time
+- openLink: ${EXPO_URL}
+# iOS asks once per simulator whether the link may open Expo Go.
+- runFlow:
+    when:
+      visible: 'Open in "Expo Go"'
+    commands:
+      - tapOn: Open
+# The first load builds the JavaScript bundle, which can take a while.
+- extendedWaitUntil:
+    visible:
+      id: amount-input
+    timeout: 60000
+# Expo Go shows a developer menu tip the first time a project opens.
+- runFlow:
+    when:
+      visible: Continue
+    commands:
+      - tapOn: Continue

@@ -1,0 +1,22 @@
+# TC-04: the terminal does not answer in time. The app shows a timeout and offers Retry.
+appId: ${APP_ID || "host.exp.Exponent"}
+name: Terminal timeout
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/pay.yaml
+    env:
+      SCENARIO: timeout
+      AMOUNT: "12.50"
+- extendedWaitUntil:
+    visible:
+      id: status-text
+      text: Payment timed out
+    timeout: 20000
+- assertVisible:
+    id: status-detail
+    text: ".*did not respond in time.*"
+- assertVisible:
+    id: retry-button
+- assertNotVisible:
+    id: cancel-button

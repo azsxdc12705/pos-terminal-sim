@@ -85,6 +85,63 @@ What the screen does:
 
 The networking code is in `apps/checkout/src/posClient.ts`, separate from the UI.
 
+## Running UI tests locally (Maestro)
+
+The Maestro flows in `apps/checkout/.maestro/` drive the real app in Expo Go against the real pos-sim server. Each flow picks its scenario in the dev-only picker, so the result is the same every run.
+
+| Flow | Checks |
+|---|---|
+| `approved.yaml` | Approved payment, no Cancel or Retry at the end |
+| `declined.yaml` | Decline message and Retry, then Retry with a good card is approved |
+| `timeout.yaml` | Timeout message and Retry |
+| `disconnect.yaml` | Connection lost, Pay blocked, Retry cancels the unconfirmed payment and the new one is approved |
+
+Shared steps live in `apps/checkout/.maestro/subflows/`. Maestro only runs the top-level files of a folder, so the subflows do not run as tests on their own.
+
+You need macOS with Xcode and an iOS Simulator, Java 17 or newer, and the Maestro CLI:
+
+```bash
+curl -fsSL "https://get.maestro.mobile.dev" | bash
+```
+
+Then use three terminals, all in the repository root.
+
+1. Start the mock server:
+
+   ```bash
+   npm run dev:sim
+   ```
+
+2. Start Expo and open the app on the iOS Simulator (press `i`). Wait until the checkout screen shows:
+
+   ```bash
+   npm run dev:app
+   ```
+
+3. Run all flows:
+
+   ```bash
+   npm run test:ui
+   ```
+
+   Or one flow:
+
+   ```bash
+   maestro test apps/checkout/.maestro/approved.yaml
+   ```
+
+On the Android Emulator, Expo Go has a different app ID and the emulator reaches your computer through `10.0.2.2`:
+
+```bash
+maestro test -e APP_ID=host.exp.exponent -e EXPO_URL=exp://10.0.2.2:8081 apps/checkout/.maestro
+```
+
+The app must also use `EXPO_PUBLIC_POS_URL=http://10.0.2.2:4000` there (see "Run the checkout app").
+
+### Why Maestro is not in CI
+
+The flows need a booted iOS Simulator or Android Emulator with Expo Go, plus the Expo dev server and pos-sim running next to it. That means a macOS runner (slow and more expensive on GitHub Actions) or an emulator setup on Linux, which is more setup than this project is about. CI covers the same behavior at lower levels instead: the server tests (Vitest) and the component tests with a mocked network (Jest). The Maestro flows run locally before a release, as listed in `docs/RELEASE_CHECKLIST.md`. A next step would be Maestro Cloud or an EAS Workflow with a development build.
+
 ## QA documents
 
 | File | What it is |
@@ -94,6 +151,7 @@ The networking code is in `apps/checkout/src/posClient.ts`, separate from the UI
 | [`docs/BUG_REPORT_TEMPLATE.md`](docs/BUG_REPORT_TEMPLATE.md) | Template for bug reports |
 | [`docs/bugs/`](docs/bugs/) | Bug reports |
 | [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Smoke checklist before a release |
+| [`docs/PLATFORM_NOTES.md`](docs/PLATFORM_NOTES.md) | Differences between iOS and Android found while testing |
 | [`docs/pos-sim.postman_collection.json`](docs/pos-sim.postman_collection.json) | Postman collection with a test script for every request |
 
 Run the Postman collection from the command line while the server is running:

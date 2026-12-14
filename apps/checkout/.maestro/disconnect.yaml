@@ -1,0 +1,38 @@
+# TC-05 and TC-06: the terminal drops the connection during processing.
+# The payment is not confirmed, so Pay is blocked until it is resolved. Retry cancels the
+# unconfirmed payment on the server first, then starts a new payment.
+appId: ${APP_ID || "host.exp.Exponent"}
+name: Connection lost during processing, then Retry
+tags:
+  - smoke
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/pay.yaml
+    env:
+      SCENARIO: disconnect_mid_transaction
+      AMOUNT: "12.50"
+- extendedWaitUntil:
+    visible:
+      id: status-text
+      text: Connection lost
+    timeout: 15000
+- assertVisible:
+    id: status-detail
+    text: ".*not confirmed.*"
+- assertVisible:
+    id: pay-button
+    enabled: false
+- assertVisible:
+    id: retry-button
+- assertVisible:
+    id: cancel-button
+- tapOn:
+    id: scenario-option-approved
+- tapOn:
+    id: retry-button
+- extendedWaitUntil:
+    visible:
+      id: status-text
+      text: Payment approved
+    timeout: 15000

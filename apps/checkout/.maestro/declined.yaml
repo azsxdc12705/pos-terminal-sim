@@ -1,0 +1,34 @@
+# TC-02: a declined payment shows a message and Retry. Retry then succeeds with a good card.
+appId: ${APP_ID || "host.exp.Exponent"}
+name: Declined payment, then Retry
+tags:
+  - smoke
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/pay.yaml
+    env:
+      SCENARIO: declined_insufficient_funds
+      AMOUNT: "12.50"
+- extendedWaitUntil:
+    visible:
+      id: status-text
+      text: Payment declined
+    timeout: 15000
+- assertVisible:
+    id: status-detail
+    text: ".*Ask for another card.*"
+- assertVisible:
+    id: retry-button
+- assertNotVisible:
+    id: cancel-button
+# Retry with the approved scenario, like a customer trying again with another card.
+- tapOn:
+    id: scenario-option-approved
+- tapOn:
+    id: retry-button
+- extendedWaitUntil:
+    visible:
+      id: status-text
+      text: Payment approved
+    timeout: 15000

@@ -1,0 +1,21 @@
+# TC-01: an approved payment ends on "Payment approved" with no Cancel or Retry.
+appId: ${APP_ID || "host.exp.Exponent"}
+name: Approved payment
+tags:
+  - smoke
+---
+- runFlow: subflows/open-app.yaml
+- runFlow:
+    file: subflows/pay.yaml
+    env:
+      SCENARIO: approved
+      AMOUNT: "12.50"
+- extendedWaitUntil:
+    visible:
+      id: status-text
+      text: Payment approved
+    timeout: 15000
+- assertNotVisible:
+    id: cancel-button
+- assertNotVisible:
+    id: retry-button

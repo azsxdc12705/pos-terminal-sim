@@ -1,0 +1,11 @@
+# Picks the terminal scenario in the dev-only picker, enters an amount, and taps Pay.
+# Needs SCENARIO and AMOUNT, passed with runFlow env.
+appId: ${APP_ID || "host.exp.Exponent"}
+---
+- tapOn:
+    id: scenario-option-${SCENARIO}
+- tapOn:
+    id: amount-input
+- inputText: ${AMOUNT}
+- tapOn:
+    id: pay-button
