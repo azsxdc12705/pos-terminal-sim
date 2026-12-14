@@ -1,6 +1,8 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import websocket from '@fastify/websocket';
 import { z } from 'zod';
 import type { ServerConfig, StepDelays } from './config.ts';
+import { EventHub, eventTypeForStatus } from './events.ts';
 import { scenarioSchema } from './scenarios.ts';
 import { runPayment } from './simulator.ts';
 import { InvalidTransitionError } from './stateMachine.ts';
@@ -36,7 +38,18 @@ export type PosServer = {
 
 export function buildServer(config: ServerConfig): PosServer {
   const app = Fastify({ logger: config.logger });
-  const store = new PaymentStore();
+  const hub = new EventHub();
+  // Every status change becomes a WebSocket event for that payment's terminal.
+  const store = new PaymentStore((payment) => {
+    const type = eventTypeForStatus(payment.status);
+    if (type === undefined) return;
+    hub.publish(payment.terminalId, {
+      type,
+      paymentId: payment.paymentId,
+      status: payment.status,
+      at: payment.updatedAt,
+    });
+  });
   const runs = new Map<string, Promise<void>>();
   const shutdown = new AbortController();
 
@@ -78,7 +91,13 @@ export function buildServer(config: ServerConfig): PosServer {
     const payment = store.create({ terminalId, ...body.data, scenario });
     store.applyEvent(payment.paymentId, 'start');
 
-    const run = runPayment(store, payment.paymentId, delaysFor(terminalId), shutdown.signal).catch(
+    const run = runPayment({
+      store,
+      hub,
+      paymentId: payment.paymentId,
+      delays: delaysFor(terminalId),
+      signal: shutdown.signal,
+    }).catch(
       (error: unknown) => {
         app.log.error({ err: error, paymentId: payment.paymentId }, 'payment run failed');
       },
@@ -125,6 +144,16 @@ export function buildServer(config: ServerConfig): PosServer {
     const settings = { scenario: body.data.scenario, delayMs: body.data.delayMs ?? null };
     store.setTerminalSettings(terminalId, settings);
     return { terminalId, ...settings };
+  });
+
+  // WebSocket routes must be added after the plugin is loaded, so they live inside register().
+  app.register(websocket);
+  app.register(async (instance) => {
+    instance.get<TerminalParams>('/terminals/:terminalId/events', { websocket: true }, (socket, request) => {
+      const { terminalId } = request.params;
+      hub.subscribe(terminalId, socket);
+      socket.on('close', () => hub.unsubscribe(terminalId, socket));
+    });
   });
 
   return {

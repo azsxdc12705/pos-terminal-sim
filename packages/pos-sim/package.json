@@ -15,6 +15,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@fastify/websocket": "^11.3.8",
     "fastify": "^5.12.9",
     "zod": "^4.6.7"
   }

@@ -30,9 +30,15 @@ export type NewPayment = {
 
 // In-memory storage. Everything is lost when the server stops, which is fine for a test double.
 export class PaymentStore {
+  // Called after every status change, so the server can push a WebSocket event.
+  private onStatusChange: (payment: Payment) => void;
   private payments = new Map<string, Payment>();
   private paymentIdByIdempotencyKey = new Map<string, string>();
   private terminalSettings = new Map<string, TerminalSettings>();
+
+  constructor(onStatusChange: (payment: Payment) => void = () => {}) {
+    this.onStatusChange = onStatusChange;
+  }
 
   get(paymentId: string): Payment | undefined {
     return this.payments.get(paymentId);
@@ -70,6 +76,7 @@ export class PaymentStore {
     if (event === 'decline') {
       payment.declineReason = declineReasonFor(payment.scenario) ?? null;
     }
+    this.onStatusChange(payment);
     return payment;
   }
 

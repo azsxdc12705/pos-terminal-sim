@@ -37,7 +37,10 @@ The server listens on `http://localhost:4000` (change it with `PORT`).
 | POST | `/terminals/:terminalId/payments` | Start a payment. Body: `{ amountCents, currency: "USD", idempotencyKey }`. Optional `x-scenario` header |
 | GET | `/payments/:paymentId` | Current state of a payment |
 | POST | `/payments/:paymentId/cancel` | Cancel a payment that is not final yet (otherwise 409) |
+| WS | `/terminals/:terminalId/events` | Stream of JSON events `{ type, paymentId, status, at }` for that terminal |
 | POST | `/__control/terminals/:terminalId/scenario` | Test control: `{ scenario, delayMs? }` for later payments on that terminal |
+
+Event order for an approved payment: `card_presented`, `processing`, `approved`. For `disconnect_mid_transaction` the server sends `terminal_disconnected` and closes the socket with code 4000. No final event is sent and the payment stays `processing`.
 
 Scenarios: `approved`, `declined_insufficient_funds`, `declined_card_error`, `timeout`, `disconnect_mid_transaction`.
 
