@@ -10,7 +10,7 @@ A mock POS (point of sale) terminal server and a one-screen Expo checkout app, b
 |---|---|
 | `packages/pos-sim` | Mock POS terminal server (Node.js, TypeScript, Fastify, WebSocket, Vitest) |
 | `apps/checkout` | One-screen Expo (React Native) checkout app that talks to pos-sim (added later) |
-| `docs` | QA documents: test plan, test cases, bug reports, release checklist (added later) |
+| `docs` | QA documents (see below) |
 
 ## Requirements
 
@@ -49,6 +49,23 @@ Scenarios: `approved`, `declined_insufficient_funds`, `declined_card_error`, `ti
 ## Continuous integration
 
 GitHub Actions runs `npm ci`, `npm run typecheck`, and `npm test` on every push and pull request, using the Node version in `.nvmrc`. See `.github/workflows/ci.yml`.
+
+## QA documents
+
+| File | What it is |
+|---|---|
+| [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) | Scope, environments, test types, entry and exit criteria, risks |
+| [`docs/test-cases.csv`](docs/test-cases.csv) | 18 test cases in TestRail-style columns, with links to the automated tests |
+| [`docs/BUG_REPORT_TEMPLATE.md`](docs/BUG_REPORT_TEMPLATE.md) | Template for bug reports |
+| [`docs/bugs/`](docs/bugs/) | Bug reports |
+| [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Smoke checklist before a release |
+| [`docs/pos-sim.postman_collection.json`](docs/pos-sim.postman_collection.json) | Postman collection with a test script for every request |
+
+Run the Postman collection from the command line while the server is running:
+
+```bash
+npx newman run docs/pos-sim.postman_collection.json
+```
 
 ## How this was built
 
