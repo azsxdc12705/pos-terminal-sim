@@ -9,7 +9,7 @@ A mock POS (point of sale) terminal server and a one-screen Expo checkout app, b
 | Path | What it is |
 |---|---|
 | `packages/pos-sim` | Mock POS terminal server (Node.js, TypeScript, Fastify, WebSocket, Vitest) |
-| `apps/checkout` | One-screen Expo (React Native) checkout app that talks to pos-sim (added later) |
+| `apps/checkout` | One-screen Expo (React Native) checkout app that talks to pos-sim |
 | `docs` | QA documents (see below) |
 
 ## Requirements
@@ -49,6 +49,34 @@ Scenarios: `approved`, `declined_insufficient_funds`, `declined_card_error`, `ti
 ## Continuous integration
 
 GitHub Actions runs `npm ci`, `npm run typecheck`, and `npm test` on every push and pull request, using the Node version in `.nvmrc`. See `.github/workflows/ci.yml`.
+
+## Run the checkout app
+
+Start the server first (`npm run dev:sim`), then in a second terminal:
+
+```bash
+npm run dev:app
+```
+
+Press `i` for the iOS Simulator or `a` for the Android Emulator. The app opens in Expo Go.
+
+The app finds the server through `EXPO_PUBLIC_POS_URL` (default `http://localhost:4000`). To change it, copy `apps/checkout/.env.example` to `apps/checkout/.env` and restart Expo.
+
+| Where the app runs | `EXPO_PUBLIC_POS_URL` |
+|---|---|
+| iOS Simulator | `http://localhost:4000` |
+| Android Emulator | `http://10.0.2.2:4000` (inside the emulator, `localhost` is the emulator itself. `10.0.2.2` is your computer) |
+| Physical phone | `http://<your computer's Wi-Fi IP>:4000` |
+
+What the screen does:
+
+- Pay is enabled only for a valid amount (more than 0, at most 2 decimals, at most $99,999.99).
+- The status text follows the WebSocket events: Waiting for card, Processing payment, then the result.
+- Cancel is shown while a payment is in progress.
+- Retry is shown after a decline, timeout, lost connection, or a failed start. Retry after a failed start sends the same idempotency key, so a request that did reach the server is not charged twice. Retry after a lost connection cancels the unconfirmed payment first.
+- A dev-only scenario picker (not included in production builds) sends the `x-scenario` header, so manual and UI tests get the same result every time.
+
+The networking code is in `apps/checkout/src/posClient.ts`, separate from the UI.
 
 ## QA documents
 
