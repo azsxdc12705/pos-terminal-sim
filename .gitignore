@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Expo / React Native (Phase 5)
+.expo/
+ios/
+android/
+web-build/
+
+# Local env files
+.env
+.env.local

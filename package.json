@@ -1,0 +1,21 @@
+{
+  "name": "pos-terminal-sim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mock POS terminal server and a one-screen Expo checkout app, built as a QA / test automation portfolio project.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
