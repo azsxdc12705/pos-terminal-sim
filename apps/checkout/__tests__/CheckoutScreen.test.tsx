@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Keyboard } from 'react-native';
 import { ACTION_FAILED_DETAIL, CheckoutScreen } from '../src/CheckoutScreen';
 import {
   cancelPayment,
@@ -332,6 +333,32 @@ describe('lost connection', () => {
     await waitFor(() => expect(screen.getByTestId('status-detail')).toHaveTextContent(ACTION_FAILED_DETAIL));
     expect(statusText()).toHaveTextContent('Connection lost');
     expect(mockCreatePayment).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('keyboard', () => {
+  // The screen keeps the keyboard open after a button tap (keyboardShouldPersistTaps="handled").
+  // Starting a payment must close it, or it can hide the lower part of the screen.
+  it('closes when Pay is tapped', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    fakeTerminal();
+    await render(<CheckoutScreen />);
+    await payAndWaitForCard();
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    dismiss.mockRestore();
+  });
+
+  it('closes when Retry is tapped', async () => {
+    const terminal = fakeTerminal();
+    await render(<CheckoutScreen />);
+    await payAndWaitForCard();
+    await terminal.send('declined', 'declined');
+
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await fireEvent.press(screen.getByTestId('retry-button'));
+    await expectStatus('Waiting for card');
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    dismiss.mockRestore();
   });
 });
 

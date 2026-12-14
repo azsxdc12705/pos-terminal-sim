@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { formatCents, parseAmountToCents } from './amount';
 import { canCancel, canRetry, canStartPayment, type CheckoutStatus } from './checkoutState';
 import { SCENARIOS, type Scenario } from './posClient';
@@ -42,7 +42,9 @@ export function CheckoutScreen() {
   const detail = state.actionFailed ? ACTION_FAILED_DETAIL : STATUS_DETAIL[state.status];
 
   return (
-    // "handled" lets the first tap on a button work while the keyboard is open.
+    // "handled" lets the first tap on a button work while the keyboard is open. It also leaves the
+    // keyboard open after the tap, so Pay and Retry close it themselves: the amount is locked while
+    // the payment runs, and an open keyboard can hide the lower part of the screen.
     <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Checkout</Text>
 
@@ -63,6 +65,7 @@ export function CheckoutScreen() {
         label={amountCents === null ? 'Pay' : `Pay ${formatCents(amountCents)}`}
         disabled={!payEnabled}
         onPress={() => {
+          Keyboard.dismiss();
           if (amountCents !== null) pay(amountCents, scenario);
         }}
       />
@@ -81,7 +84,16 @@ export function CheckoutScreen() {
       {canCancel(state) && (
         <Button testID="cancel-button" label="Cancel payment" variant="secondary" onPress={cancel} />
       )}
-      {canRetry(state) && <Button testID="retry-button" label="Retry" onPress={() => retry(scenario)} />}
+      {canRetry(state) && (
+        <Button
+          testID="retry-button"
+          label="Retry"
+          onPress={() => {
+            Keyboard.dismiss();
+            void retry(scenario);
+          }}
+        />
+      )}
 
       {__DEV__ && <ScenarioPicker selected={scenario} onSelect={setScenario} />}
     </ScrollView>
